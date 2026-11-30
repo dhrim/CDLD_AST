@@ -8,17 +8,17 @@ Reproduce the evaluation of antibiotics excluded from pretraining using four obs
 
 ## Reproduction version / 재현 코드 버전
 
-Use the **`review-reproduction-v1.1`** tag for the main evaluation and additional analyses:
+Use the **`v1.2.1`** tag for the main evaluation and additional analyses:
 
 ```sh
 git clone https://github.com/dhrim/CDLD_AST.git
 cd CDLD_AST
-git checkout review-reproduction-v1.1
+git checkout v1.2.1
 ```
 
 This release includes raw-data input construction, the fixed-setting main evaluation, patient-cluster bootstrap, sparse-outcome and threshold analyses, and alternative-input evaluations. The earlier `main-reproduction-v1` tag remains available for the main evaluation alone.
 
-이 태그는 본 실험과 추가 통계·입력 조건 분석을 함께 재현하는 코드판입니다. 심사자가 실행하는 데 필요한 코드·설정·설명만 포함합니다.
+이 태그는 본 실험과 추가 통계·입력 조건 분석을 함께 재현하는 코드판입니다. 재현에 필요한 코드·설정·설명만 포함합니다.
 
 ## Environment / 실행 환경
 
