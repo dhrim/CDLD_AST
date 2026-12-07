@@ -4,7 +4,7 @@ from sklearn.metrics import roc_auc_score
 from threadpoolctl import threadpool_limits
 threadpool_limits(2)
 protocol=json.loads((PACKAGE/'config/review_statistics.json').read_text());R=protocol['replicates'];seeds=[965136,110623,615357];budgets=[0,10,20,30,40,50]
-configs=[('CDLD',0),('CDLD',10),('CDLD',50),('MF',0),('MF',10),('MF',30),('MF',50),('AST mean',0)]
+configs=[('CDLD',0),('CDLD',10),('CDLD',50),('MF',0),('MF',10),('MF',30),('MF',50),('AST mean',0),('MF',40)]
 metrics=['AUROC','accuracy','sensitivity_S','specificity','BA','F1_S','BCE']
 def div(a,b):
  with np.errstate(divide='ignore',invalid='ignore'):return np.where(b>0,a/b,np.nan)
@@ -46,7 +46,7 @@ for ds in ['mimic','eicu']:
    p=ast if model=='AST mean' else predictions[model][:,budgets.index(b),:].T.astype(float)
    v=calculate(y,p,weights);cv.append(v)
    point_rows.append(dict(dataset=ds,combination=f.name,model=model,support=b,**dict(zip(metrics,v[0]))))
-   if b!=30:
+   if b not in (30,40):
     for t in protocol['thresholds']:
      pr=p>=t;tp=((y[:,None]==1)&pr).sum(0);fn=((y[:,None]==1)&~pr).sum(0);tn=((y[:,None]==0)&~pr).sum(0);fp=((y[:,None]==0)&pr).sum(0)
      se=div(tp,tp+fn);sp=div(tn,tn+fp)
@@ -61,7 +61,7 @@ for ds in ['mimic','eicu']:
    for ci,(model,b) in enumerate(configs):
     v=aggregates[ci];good=np.isfinite(v[1:]);valid=int(good.sum());interval=np.quantile(v[1:][good],[.025,.975]).tolist() if valid>=.95*R else [None,None]
     all_ci.append(dict(dataset=ds,subset=subset,metric=metric,model=model,support=b,combinations=int(use.sum()),estimate=float(v[0]),valid_replicates=valid,total_replicates=R,lower=interval[0],upper=interval[1]))
-   pairs=[(1,4,'CDLD-MF support10'),(2,6,'CDLD-MF support50'),(1,7,'CDLD-AST support10'),(2,7,'CDLD-AST support50'),(2,0,'CDLD support50-support0'),(6,3,'MF support50-support0'),(5,7,'MF-AST support30')]
+   pairs=[(1,4,'CDLD-MF support10'),(2,6,'CDLD-MF support50'),(1,7,'CDLD-AST support10'),(2,7,'CDLD-AST support50'),(2,0,'CDLD support50-support0'),(6,3,'MF support50-support0'),(5,7,'MF-AST support30'),(8,7,'MF-AST support40'),(6,7,'MF-AST support50')]
    for left,right,name in pairs:
     v=aggregates[left]-aggregates[right];good=np.isfinite(v[1:]);valid=int(good.sum());interval=np.quantile(v[1:][good],[.025,.975]).tolist() if valid>=.95*R else [None,None]
     all_diff.append(dict(dataset=ds,subset=subset,metric=metric,contrast=name,combinations=int(use.sum()),estimate=float(v[0]),valid_replicates=valid,total_replicates=R,lower=interval[0],upper=interval[1]))
